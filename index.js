@@ -8,7 +8,7 @@ app.use(cors());
 
 // Healthcheck endpoint
 app.get('/', (req, res) => {
-  res.send('🧙‍♂️ ¡Servidor de Red de Pathfinder Nexus en funcionamiento!');
+  res.send('🧙‍♂️ ¡Servidor de Red de ROL CRUDO en funcionamiento!');
 });
 
 const server = http.createServer(app);
@@ -24,14 +24,17 @@ io.on('connection', (socket) => {
 
   // Evento para unirse a una campaña o lobby
   socket.on('join-room', (roomName) => {
-    // Salir de salas previas excepto de su ID privado
-    for (const room of socket.rooms) {
-      if (room !== socket.id) {
-        socket.leave(room);
+    // Si nos unimos a una campaña, salimos de otras campañas para evitar escuchar cruces,
+    // pero MANTENEMOS la conexión al 'nexus-lobby' y al ID privado.
+    if (roomName.startsWith('nexus-campaign-')) {
+      for (const room of socket.rooms) {
+        if (room !== socket.id && room !== 'nexus-lobby' && room.startsWith('nexus-campaign-')) {
+          socket.leave(room);
+        }
       }
     }
     socket.join(roomName);
-    console.log(`👤 Socket ${socket.id} se unió a la sala: ${roomName}`);
+    console.log(`👤 Socket ${socket.id} se unió a la sala: ${roomName} (Salas activas: ${Array.from(socket.rooms).join(', ')})`);
   });
 
   // Evento para retransmitir mensajes del VTT
